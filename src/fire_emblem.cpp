@@ -2,6 +2,7 @@
 
 namespace gbarecomp {
 void configure_fire_emblem_view(RunOptions&);
+std::uint32_t fire_emblem_motion_scene(const std::uint8_t*);
 namespace {
 void configure_fire_emblem(RunOptions& game, bool) {
     game.builtin_game_name = "Fire Emblem";
@@ -14,6 +15,8 @@ void configure_fire_emblem(RunOptions& game, bool) {
     game.launcher_native_save_bytes = 32768;
     game.launcher_expose_widescreen = false;
     configure_fire_emblem_view(game);
+    game.motion_scene = fire_emblem_motion_scene;
+    game.motion_backgrounds = 0xC; // BG3 terrain and BG2 range; BG0/BG1 hold windows and text.
 }
 }
 

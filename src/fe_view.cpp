@@ -90,7 +90,8 @@ struct Model {
     u32 cut = 0;
 };
 
-bool enabled = false;
+bool enabled = false;   // Widescreen: Fit to screen
+bool tracking = false;  // scene model kept for Fit or for frame interpolation
 Model latest, shown;
 std::uint64_t epoch = ~0ull;
 u32 cuts = 0;
@@ -120,22 +121,26 @@ Model build() {
 // SyncHiOam (080032E0) runs from OnVBlank only after the main loop finished
 // a frame, right after the display I/O, BG and palette flushes.
 int on_flush(u32, int, ArmCpuState*) {
-    if (enabled) latest = build();
+    if (tracking) latest = build();
     return 0;
 }
-
-bool map_shown() { return enabled && shown.map; }
 
 void activate() {
     const char* aspect = gba_mod_option_value(kPackage, "widescreen", "aspect");
     enabled = aspect && std::strcmp(aspect, "fit") == 0;
     gba_mod_set_adaptive_view_enabled(enabled);
     gba_mod_set_view_width(enabled ? 284 : 0);
-    gba_mod_set_function_hook_enabled(kFlushHook, enabled);
+    tracking = tracking || enabled;
+    gba_mod_set_function_hook_enabled(kFlushHook, tracking);
 }
 
+// Runs on every activation pass, before the enabled features' plugins.
 void reset() {
     enabled = false;
+    // The motion package has no plugin of its own; its option is null while
+    // the feature is off.
+    tracking = gba_mod_option_value("gbarecomp.feature.motion", "frame-rate", "rate") != nullptr;
+    gba_mod_set_function_hook_enabled(kFlushHook, tracking);
     latest = shown = {};
     epoch = ~0ull;
     if (gba::g_ws_pillarbox && !gba::g_ws_tilemap_provider) gba::g_ws_pillarbox = 0;
@@ -149,7 +154,7 @@ void install(u32, u32) {
 }
 
 void update(const ExtendedViewFrameInfo* frame) {
-    if (!enabled || !frame) return;
+    if (!tracking || !frame) return;
     if (frame->state_epoch != epoch) {
         // A restore: the last flush belongs to another timeline.
         epoch = frame->state_epoch;
@@ -160,6 +165,7 @@ void update(const ExtendedViewFrameInfo* frame) {
     shown = latest;
     // The flush latch can be stale when another main loop (battle) took over.
     shown.map = shown.map && live_map();
+    if (!enabled) return;
     gba::g_ws_pillarbox = 1;
 }
 
@@ -176,7 +182,7 @@ GBA_MOD_CONSTRUCTOR(register_fire_emblem_view) {
 
 // Stable key while two adjacent frames of the live chapter map may blend.
 std::uint32_t fire_emblem_motion_scene(const std::uint8_t*) {
-    if (!map_shown()) return 0;
+    if (!tracking || !shown.map) return 0;
     return 0x10000u | (u32(shown.chapter & 0xFF) << 8) | (shown.cut & 0xFF);
 }
 

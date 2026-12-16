@@ -1,0 +1,54 @@
+format_version = 1
+id = "gbarecomp.feature.motion"
+version = "1.0.0"
+name = "Frame interpolation"
+description = "Smooth map scrolling, cursor movement and walking units on chapter maps. Battles, menus and story scenes keep their original timing."
+author = "mstan"
+license = "MIT"
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "fire-emblem-us"
+rom_sha1 = "c735fdbb9e8abe19e0c6a44708df19acc962e204"
+
+[[feature]]
+id = "frame-rate"
+name = "Frame interpolation"
+group = "Presentation"
+default_enabled = true
+
+[[option]]
+feature = "frame-rate"
+id = "rate"
+label = "Frame rate"
+type = "choice"
+default = "display"
+
+[[option.choice]]
+value = "display"
+label = "Display refresh"
+
+[[option.choice]]
+value = "60"
+label = "60 FPS"
+
+[[option.choice]]
+value = "120"
+label = "120 FPS"
+
+[[option.choice]]
+value = "144"
+label = "144 FPS"
+
+[[option.choice]]
+value = "165"
+label = "165 FPS"
+
+[[option.choice]]
+value = "240"
+label = "240 FPS"
+
+[[option.choice]]
+value = "360"
+label = "360 FPS"
