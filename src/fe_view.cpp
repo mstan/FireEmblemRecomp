@@ -254,7 +254,7 @@ void configure_fire_emblem_view(RunOptions& game) {
     gba_mod_register_activation_plugin(kPlugin, activate);
     game.mod_owns_adaptive_view = true;
     game.max_view_width = game.max_resize_view_width = 569;
-    game.max_resize_view_height = 160;
+    game.max_resize_view_height = 854;
     game.resize_driven_view = game.freely_resizable_window = true;
     game.launcher_expose_adaptive_view = false;
     game.launcher_expose_widescreen = false;
