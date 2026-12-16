@@ -287,6 +287,10 @@ struct { int x = 0, y = 0; } mu;  // signed position of the moving unit being dr
 int cull_x = 0;
 int margin_used = 0, margin_budget = 0;  // admissions this frame, allowed next
 int margin_entries = 0;                     // OAM entries spent on margin sprites
+int sprite_flushes = 0;                     // flushes recorded since the last clear
+// A restore can land mid-frame, so the first flush may carry OAM written
+// before it; only the second one is fully attributed.
+bool sprites_known() { return sprite_flushes >= 2; }
 
 bool native_x(int x) { return x >= -16 && x <= 240; }
 bool admit(bool native) {
@@ -408,6 +412,7 @@ int on_rect_on_screen(u32, int, ArmCpuState* cpu) {
 
 void flush_sprites() {
     oam_shown = oam_pending;
+    ++sprite_flushes;
     oam_pending.fill(Place{});
     const u32 start = rd32(kOamHiStart), put = rd32(kOamHiPut);
     const int lo = start >= kOamShadow && start <= kOamShadow + 0x400 ? int(start - kOamShadow) >> 3 : 0;
@@ -455,6 +460,7 @@ int obj_y(int index, u16 a0, u16, u16, int* y) {
 }
 
 void clear_sprites() {
+    sprite_flushes = 0;
     node_place.fill(Place{});
     oam_pending.fill(Place{});
     oam_shown.fill(Place{});
@@ -554,7 +560,9 @@ void update(const ExtendedViewFrameInfo* frame) {
     shown = latest;
     // The flush latch can be stale when another main loop (battle) took over.
     shown.map = shown.map && live_map();
-    shown.hud = shown.hud && shown.map;
+    // After a restore the window sprites are unattributed until the next
+    // flush; keep the windows native for that frame so digits stay attached.
+    shown.hud = shown.hud && shown.map && (sprites_known() || !enabled);
 
     if (!enabled) return;
     // Activation passes clear the providers; the runtime calls the init hook

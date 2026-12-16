@@ -1,6 +1,6 @@
 {
   "name": "Fire Emblem",
-  "repository": null,
+  "repository": "mstan/FireEmblemRecomp",
   "version": "0.1.0",
   "target": "FireEmblemRecomp",
   "default_variant": "usa",
