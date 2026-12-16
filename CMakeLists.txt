@@ -11,5 +11,5 @@ gbarecomp_add_game(${PROJECT_NAME}
     CONFIG_OVERLAYS symbols/AE7E_symbols.toml config/AE7E_reviewed_seeds.toml
     SYMBOLS symbols/imported_symbols.tsv
     DATA_SYMBOLS symbols/imported_data_symbols.tsv
-    SOURCES src/fire_emblem.cpp
+    SOURCES src/fire_emblem.cpp src/fe_view.cpp
     WINDOW_TITLE "Fire Emblem")

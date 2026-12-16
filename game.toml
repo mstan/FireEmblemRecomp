@@ -80,3 +80,10 @@ name = "MapFloodCoreStep_iwram"
 addr = 0x03003568
 mode = "arm"
 name = "MapFloodCore_iwram"
+
+# Presentation hooks for the fire-emblem.field package (src/fe_view.cpp).
+# They observe or replace display-only work; guest state is unchanged.
+[[mod_function_hook]]
+addr = 0x080032E0
+mode = "thumb"
+note = "SyncHiOam: latch the frame the main loop just flushed to the display"

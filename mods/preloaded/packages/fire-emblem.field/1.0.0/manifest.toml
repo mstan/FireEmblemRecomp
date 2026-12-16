@@ -1,0 +1,38 @@
+format_version = 1
+id = "fire-emblem.field"
+version = "1.0.0"
+name = "Widescreen"
+description = "Show more of each chapter map in wide and tall windows. Battles, menus, story scenes and the world map stay centered at their original aspect ratio."
+author = "mstan"
+license = "MIT"
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "fire-emblem-us"
+rom_sha1 = "c735fdbb9e8abe19e0c6a44708df19acc962e204"
+
+[[feature]]
+id = "widescreen"
+name = "Widescreen"
+group = "Presentation"
+default_enabled = true
+
+[[plugin]]
+feature = "widescreen"
+id = "fire-emblem.fit"
+
+[[option]]
+feature = "widescreen"
+id = "aspect"
+label = "Map view"
+type = "choice"
+default = "fit"
+
+[[option.choice]]
+value = "fit"
+label = "Fit to screen"
+
+[[option.choice]]
+value = "original"
+label = "Original"

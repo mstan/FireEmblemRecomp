@@ -1,6 +1,7 @@
 #include "game_entry.h"
 
 namespace gbarecomp {
+void configure_fire_emblem_view(RunOptions&);
 namespace {
 void configure_fire_emblem(RunOptions& game, bool) {
     game.builtin_game_name = "Fire Emblem";
@@ -12,6 +13,7 @@ void configure_fire_emblem(RunOptions& game, bool) {
     game.launcher_region = "USA";
     game.launcher_native_save_bytes = 32768;
     game.launcher_expose_widescreen = false;
+    configure_fire_emblem_view(game);
 }
 }
 
