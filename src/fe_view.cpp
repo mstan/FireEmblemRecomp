@@ -56,6 +56,7 @@ constexpr u32 kMetatileRows = 0x02032E90; // u16 *rows[h + 1]; value = metatile 
 constexpr u32 kMapMovement = 0x0202E3E4;  // i8 **, >= 0 reachable
 constexpr u32 kMapRange = 0x0202E3E8;     // i8 **, nonzero in attack/staff range
 constexpr u32 kMapFog = 0x0202E3EC;       // u8 **, nonzero visible
+constexpr u32 kBg3Tilemap = 0x02024460;   // gBg3Tm, 32x32 entries
 
 // Guest memory, read only.
 const u8* span(u32 a, u32 n) {
@@ -80,10 +81,11 @@ int unwrap_near(int center, unsigned raw, unsigned period) {
 }
 
 // Scene classification. A live chapter map is BmMain under the ordinary main
-// loop, with no full-screen display lock, no event backdrop and no world map.
+// loop with no event backdrop and no world map. While events hold the display
+// (lock_display) the map counts only if BG3 still shows it (see build).
 // The corner windows (terrain, unit, goal) are the only BG0/BG1 content while
 // the player phase waits for input with no cursor-placed window open.
-struct Scene { bool map = false, hud = false; };
+struct Scene { bool map = false, hud = false, locked = false; };
 Scene classify() {
     Scene s;
     if (rd32(kMainFunc) != kOnMain) return s;
@@ -97,8 +99,9 @@ Scene classify() {
         else if (script == kProcTerrainWindow || script == kProcUnitWindow || script == kProcGoalWindow) corner = true;
         else if (script == kProcBurstWindow) burst = true;
     }
-    s.map = bm && !rd8(kLockDisplay) && !backdrop && !world;
-    s.hud = s.map && idle && corner && !burst;
+    s.map = bm && !backdrop && !world;
+    s.locked = rd8(kLockDisplay) != 0;
+    s.hud = s.map && !s.locked && idle && corner && !burst;
     return s;
 }
 bool live_map() { return classify().map; }
@@ -154,6 +157,26 @@ void build_cells(Model& m) {
     }
 }
 
+// Talk over the map, camera pans and other locked event scenes keep the map
+// on BG3; backdrops, the status screen and other full-screen scenes replace
+// it. Compare the guest's BG3 buffer with the model over the native view.
+bool bg3_shows_map(const Model& m) {
+    const int hofs = int(rd16(kBg3Offset)), vofs = int(rd16(kBg3Offset + 2));
+    int inside = 0, match = 0;
+    for (int ty = 0; ty < 20; ty += 3) {
+        for (int tx = 0; tx < 30; tx += 3) {
+            const int sx = tx * 8 + 4, sy = ty * 8 + 4;
+            const int wx = sx + m.cx, wy = sy + m.cy;
+            if (wx < 0 || wy < 0 || wx >= m.w * 16 || wy >= m.h * 16) continue;
+            const u32 ring = (((sy + vofs) & 255) >> 3) * 32 + (((sx + hofs) & 255) >> 3);
+            const size_t i = (size_t(wy >> 4) * m.w + (wx >> 4)) * 4 + ((wy >> 3) & 1) * 2 + ((wx >> 3) & 1);
+            ++inside;
+            match += rd16(kBg3Tilemap + 2 * ring) == m.terrain[i];
+        }
+    }
+    return inside > 0 && match * 10 >= inside * 9;
+}
+
 void build(Model& m) {
     m.valid = true;
     const Scene scene = classify();
@@ -175,6 +198,7 @@ void build(Model& m) {
     prev_cy = m.cy;
     m.cut = cuts;
     build_cells(m);
+    if (scene.locked) m.map = bg3_shows_map(m);
 }
 
 // Margin samples only; the native 240x160 always comes from guest VRAM.
