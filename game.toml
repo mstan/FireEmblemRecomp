@@ -117,3 +117,105 @@ name = "MapFloodCore_iwram"
 addr = 0x080032E0
 mode = "thumb"
 note = "SyncHiOam: latch the frame the main loop just flushed to the display"
+
+[[mod_function_hook]]
+addr = 0x080069F4
+mode = "thumb"
+note = "PutSprite: record the signed screen position before it is masked"
+
+[[mod_function_hook]]
+addr = 0x08006A34
+mode = "thumb"
+note = "PutSpriteExt: premasked sprites; tag the node with its cull position"
+
+[[mod_function_hook]]
+addr = 0x08004388
+mode = "thumb"
+note = "PutOamHiRam: attribute OAM slots; refuse writes past gOam when margin sprites filled it"
+
+[[mod_function_hook]]
+addr = 0x0803020C
+mode = "thumb"
+note = "Movement-arrow on-screen test (DrawPathArrow only): widen to the view"
+
+[[mod_function_hook]]
+addr = 0x0806D148
+mode = "thumb"
+note = "Moving-unit display: signed position before it is masked to 9/8 bits"
+
+# Sprite culls widened to the view while a chapter map has margins. Each is
+# the adds of an unsigned window test whose temporary is dead after its
+# branch (PutUnitSpritesOam, chapter-goal marker, PutUnitSpriteIconsOam and
+# the PutUnitSprite* family), then GetMuDisplayPosition's four bounds.
+[[thumb_alu_immediate_override]]
+addr = 0x0802593A
+[[thumb_alu_immediate_override]]
+addr = 0x08025948
+[[thumb_alu_immediate_override]]
+addr = 0x08025B06
+[[thumb_alu_immediate_override]]
+addr = 0x08025B12
+[[thumb_alu_immediate_override]]
+addr = 0x08025C74
+[[thumb_alu_immediate_override]]
+addr = 0x08025C84
+[[thumb_alu_immediate_override]]
+addr = 0x08025CC8
+[[thumb_alu_immediate_override]]
+addr = 0x08025CD8
+[[thumb_alu_immediate_override]]
+addr = 0x08025D1C
+[[thumb_alu_immediate_override]]
+addr = 0x08025D2A
+[[thumb_alu_immediate_override]]
+addr = 0x08025D6C
+[[thumb_alu_immediate_override]]
+addr = 0x08025D7A
+[[thumb_alu_immediate_override]]
+addr = 0x08025DD6
+[[thumb_alu_immediate_override]]
+addr = 0x08025DE2
+[[thumb_alu_immediate_override]]
+addr = 0x08025E2A
+[[thumb_alu_immediate_override]]
+addr = 0x08025E38
+[[thumb_alu_immediate_override]]
+addr = 0x08025EC6
+[[thumb_alu_immediate_override]]
+addr = 0x08025ED2
+[[thumb_alu_immediate_override]]
+addr = 0x08025F2C
+[[thumb_alu_immediate_override]]
+addr = 0x08025F38
+[[thumb_alu_immediate_override]]
+addr = 0x080260D6
+[[thumb_alu_immediate_override]]
+addr = 0x080260E2
+[[thumb_alu_immediate_override]]
+addr = 0x080261C2
+[[thumb_alu_immediate_override]]
+addr = 0x080261CE
+[[thumb_alu_immediate_override]]
+addr = 0x08026270
+[[thumb_alu_immediate_override]]
+addr = 0x0802627C
+[[thumb_alu_immediate_override]]
+addr = 0x08026330
+[[thumb_alu_immediate_override]]
+addr = 0x0802633C
+[[thumb_alu_immediate_override]]
+addr = 0x080263C4
+[[thumb_alu_immediate_override]]
+addr = 0x080263D0
+[[thumb_alu_immediate_override]]
+addr = 0x080264A0
+[[thumb_alu_immediate_override]]
+addr = 0x080264AC
+[[thumb_alu_immediate_override]]
+addr = 0x0806D100
+[[thumb_alu_immediate_override]]
+addr = 0x0806D10E
+[[thumb_alu_immediate_override]]
+addr = 0x0806D11E
+[[thumb_alu_immediate_override]]
+addr = 0x0806D12C
