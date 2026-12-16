@@ -9,6 +9,18 @@ In-game progress lives in `FireEmblem.sav` beside the game configuration.
 Keep a backup before importing a 32 KiB save. The original game image is
 read-only. You can change input recording under **Mods → Gameplay Diagnostics**.
 
+## Presentation
+
+Both options are under **Mods** and start on.
+
+- **Widescreen** shows more of each chapter map in wide and tall windows.
+  Corner windows follow the window edges. Battles, menus, story scenes and
+  the world map stay centred at the original aspect ratio. Past a map edge
+  is black. Choose **Original** for the cartridge view.
+- **Frame interpolation** smooths map scrolling, cursor movement and walking
+  units to the display refresh rate, or to a fixed 60 to 360 FPS. Battles,
+  menus and story scenes keep their original timing.
+
 ## Developer build
 
 Start with the repository's pinned submodules and the Windows MinGW tools
