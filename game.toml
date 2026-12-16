@@ -21,7 +21,8 @@ aot_scan_end = 0x080C57DC
 [identity]
 sha1 = "c735fdbb9e8abe19e0c6a44708df19acc962e204"
 
-# The cartridge carries the SRAM_F_V102 library at 08B855A4.
+# Save type comes from the 16-byte "SRAM_F_V102" ID string at 08B855A4; the
+# fast-SRAM routines themselves are fe7_us src/gbasram.c at 080BFA74..080BFC18.
 [save]
 path = "FireEmblem.sav"
 type = "sram"
@@ -30,6 +31,9 @@ size = 32768
 # IrqInit (08000B58) CpuFastSets 0x200 words from IntrMain (080000FC) to
 # 03003950 and stores 03003950 in INTR_VECTOR (03007FFC). Before that,
 # crt0 points the vector at the ROM IntrMain. Every later IRQ enters here.
+# The size is what the game copies. IntrMain itself is only 0x12C bytes; the
+# rest of the window duplicates ArmCode (08000228..) and yields about 30 ARM
+# roots at 03003A7C+ that nothing ever enters.
 [[code_copy]]
 name = "intr_main"
 source_start = 0x080000FC
@@ -40,6 +44,32 @@ size = 0x800
 addr = 0x03003950
 mode = "arm"
 name = "IntrMain_iwram"
+
+# SetSramFastFunc (080BFB40) copies ReadSramFastRom (080BFA74..WriteSramFast
+# 080BFAB4) to ReadSramFastBuf and VerifySramFastRom (080BFAF4..080BFB40) to
+# VerifySramFastBuf, then calls them through ReadSramFast / VerifySramFast
+# (03005E70 / 03005E74) with the Thumb bit set (fe7_us src/gbasram.c).
+[[code_copy]]
+name = "read_sram_fast"
+source_start = 0x080BFA74
+runtime_start = 0x030022F8
+size = 0x40
+
+[[extra_func]]
+addr = 0x030022F8
+mode = "thumb"
+name = "ReadSramFast_iwram"
+
+[[code_copy]]
+name = "verify_sram_fast"
+source_start = 0x080BFAF4
+runtime_start = 0x03002258
+size = 0x4C
+
+[[extra_func]]
+addr = 0x03002258
+mode = "thumb"
+name = "VerifySramFast_iwram"
 
 # 0800427C copies ArmCodeStart..ArmCodeEnd (08000228..080009FC) to IWRAM
 # with CpuSet, then stores the relocated DrawGlyph, DecodeString, PutOamHi,

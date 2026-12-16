@@ -122,11 +122,13 @@ if ! agbcc_ok "$SANDBOX/tools/agbcc"; then
     fi
     if [ -z "$AGBCC_SRC" ]; then
         say "building $AGBCC_URL (no existing install found)"
-        rm -rf "$HOME/agbcc-src"
-        git clone --quiet "$AGBCC_URL" "$HOME/agbcc-src"
-        (cd "$HOME/agbcc-src" && nice -n 10 ./build.sh >build.log 2>&1 &&
+        # Build in a directory this run creates, and remove only that one.
+        AGBCC_BUILD="$(mktemp -d "$HOME/agbcc-src.XXXXXX")"
+        git clone --quiet "$AGBCC_URL" "$AGBCC_BUILD"
+        (cd "$AGBCC_BUILD" && nice -n 10 ./build.sh >build.log 2>&1 &&
             ./install.sh "$SANDBOX" >/dev/null) || {
-            tail -30 "$HOME/agbcc-src/build.log" >&2; exit 1; }
+            tail -30 "$AGBCC_BUILD/build.log" >&2; exit 1; }
+        rm -rf "$AGBCC_BUILD"
     else
         say "installing agbcc from $AGBCC_SRC"
         mkdir -p "$SANDBOX/tools/agbcc"

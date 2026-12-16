@@ -9,9 +9,10 @@ sha1 = "c735fdbb9e8abe19e0c6a44708df19acc962e204"
 # MapFloodCore (ROM 08000850, run from its IWRAM copy at 03003568) selects a
 # flood step with `mov r0,pc; add r0,#..; add r0,r0,r6,lsl #2; bx r0` into a
 # six-slot ARM branch table at 030035C8 (ROM 080008B0); slot 5 falls through
-# into its own body. Discovery stops at the BX. 030035DC was bridged x15 in
-# the Prologue route (review build exe sha256 777702f2..., from Lyn's first
-# combat through the suspend); the other five slots share the dispatcher.
+# into its own body. Discovery stops at the BX. The discovery run's log
+# (Prologue route, review build exe sha256 777702f2..., Lyn's first combat
+# through the suspend) shows `bridged 0x030035DC (arm) x6`; the other five
+# slots share the dispatcher.
 [[extra_func]]
 addr = 0x030035C8
 mode = "arm"
