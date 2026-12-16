@@ -1,0 +1,20 @@
+/build*/
+/generated/
+/roms/
+/saves/
+/diagnostics/
+*.gba
+*.sav
+*.state
+*.zip
+*.bin
+*.exe
+*.dll
+*.log
+*.ini
+__pycache__/
+# Decomp symbol-import inputs (regenerable by tools/decomp/import-symbols.sh).
+symbols/fe7_us_readelf_*.txt
+symbols/fe7_us.map
+third_party/*
+!third_party/fe7_us

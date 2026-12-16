@@ -1,0 +1,11 @@
+[submodule "gbarecomp"]
+	path = gbarecomp
+	url = https://github.com/mstan/gbarecomp.git
+	branch = main
+[submodule "recomp-ui"]
+	path = recomp-ui
+	url = https://github.com/RetroPortingToolKit/recomp-ui.git
+	branch = master
+[submodule "third_party/fe7_us"]
+	path = third_party/fe7_us
+	url = https://github.com/Eebit/fe7_us.git

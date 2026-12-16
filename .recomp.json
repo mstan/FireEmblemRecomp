@@ -1,0 +1,14 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Fire Emblem",
+  "system": "GBA",
+  "type": "recomp",
+  "toolchain": "gbarecomp",
+  "status": "exploring",
+  "project": "FireEmblemRecomp",
+  "original": {
+    "region": "USA",
+    "serial": "AE7E",
+    "sha1": "c735fdbb9e8abe19e0c6a44708df19acc962e204"
+  }
+}

@@ -1,0 +1,7 @@
+# Reviewed dispatch-miss seeds for Fire Emblem (USA), AE7E revision 0.
+# Hand-owned config overlay layered after the imported decomp symbols;
+# tools/decomp/import-symbols.sh never writes it. Add an entry only after
+# reviewing a miss from an actual run, and record where it came from.
+
+[identity]
+sha1 = "c735fdbb9e8abe19e0c6a44708df19acc962e204"

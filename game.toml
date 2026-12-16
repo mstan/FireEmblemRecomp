@@ -1,0 +1,82 @@
+[game]
+name = "Fire Emblem"
+short_name = "fire_emblem"
+
+[rom]
+sha1 = "c735fdbb9e8abe19e0c6a44708df19acc962e204"
+crc32 = "2a524221"
+
+[program]
+name = "Fire Emblem"
+id = "AE7E"
+load_address = 0x08000000
+entry_pc = 0x08000000
+size = 0x1000000
+# Startup, game, battle animation, sound driver and library code. .text
+# ends after the last ARM veneer at 080C57D8 (fe7_us .rodata starts at
+# 080C57DC with a code pointer, then the build date string).
+aot_scan_start = 0x080000C0
+aot_scan_end = 0x080C57DC
+
+[identity]
+sha1 = "c735fdbb9e8abe19e0c6a44708df19acc962e204"
+
+# The cartridge carries the SRAM_F_V102 library at 08B855A4.
+[save]
+path = "FireEmblem.sav"
+type = "sram"
+size = 32768
+
+# IrqInit (08000B58) CpuFastSets 0x200 words from IntrMain (080000FC) to
+# 03003950 and stores 03003950 in INTR_VECTOR (03007FFC). Before that,
+# crt0 points the vector at the ROM IntrMain. Every later IRQ enters here.
+[[code_copy]]
+name = "intr_main"
+source_start = 0x080000FC
+runtime_start = 0x03003950
+size = 0x800
+
+[[extra_func]]
+addr = 0x03003950
+mode = "arm"
+name = "IntrMain_iwram"
+
+# 0800427C copies ArmCodeStart..ArmCodeEnd (08000228..080009FC) to IWRAM
+# with CpuSet, then stores the relocated DrawGlyph, DecodeString, PutOamHi,
+# PutOamLo, MapFloodCoreStep and MapFloodCore pointers that Thumb code
+# calls through BX.
+[[code_copy]]
+name = "arm_code"
+source_start = 0x08000228
+runtime_start = 0x03002F40
+size = 0x7D4
+
+[[extra_func]]
+addr = 0x0300327C
+mode = "arm"
+name = "DrawGlyph_iwram"
+
+[[extra_func]]
+addr = 0x030033D8
+mode = "arm"
+name = "DecodeString_iwram"
+
+[[extra_func]]
+addr = 0x030031AC
+mode = "arm"
+name = "PutOamHi_iwram"
+
+[[extra_func]]
+addr = 0x0300324C
+mode = "arm"
+name = "PutOamLo_iwram"
+
+[[extra_func]]
+addr = 0x03003478
+mode = "arm"
+name = "MapFloodCoreStep_iwram"
+
+[[extra_func]]
+addr = 0x03003568
+mode = "arm"
+name = "MapFloodCore_iwram"

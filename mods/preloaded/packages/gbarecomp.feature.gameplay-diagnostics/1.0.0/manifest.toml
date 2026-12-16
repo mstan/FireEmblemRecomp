@@ -1,0 +1,19 @@
+format_version = 1
+id = "gbarecomp.feature.gameplay-diagnostics"
+version = "1.0.0"
+name = "Gameplay Diagnostics"
+description = "Record inputs locally so you can replay a session when investigating a problem."
+author = "mstan"
+license = "MIT"
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "fire-emblem-us"
+rom_sha1 = "c735fdbb9e8abe19e0c6a44708df19acc962e204"
+
+[[feature]]
+id = "record-gameplay"
+name = "Record gameplay"
+group = "Diagnostics"
+default_enabled = true
